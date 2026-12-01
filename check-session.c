@@ -8,6 +8,8 @@
 
 int main(void)
 {
+    if (quartz_session_user_id() != getuid())
+        return 1;
     if (quartz_session_shell(NULL, NULL) != QUARTZ_INVALID)
         return 1;
     char value[64];

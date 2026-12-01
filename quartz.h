@@ -32,6 +32,29 @@ quartz_result quartz_service_status(quartz_connection *connection, const char *i
  * its required size, including the terminator. Otherwise *size is the capacity. */
 quartz_result quartz_session_shell(char *buffer, size_t *size);
 
+/* Real account ID of the calling process. This identifies the caller for
+ * display and account selection. System services authorize independently. */
+uint32_t quartz_session_user_id(void);
+
+enum {
+    QUARTZ_POLICY_MANAGE_ACCOUNTS = 1,
+    QUARTZ_POLICY_MANAGE_PARENTAL_CONTROLS = 2,
+    QUARTZ_POLICY_CHANGE_HOSTNAME = 3
+};
+
+/* Query base policy for the calling process. A successful query conveys
+ * no grant and cannot be presented to authorize a later write. */
+quartz_result quartz_policy_check(quartz_connection *connection, uint32_t action);
+
+/* A privileged approval agent may approve one process to change the
+ * running hostname. Approval expires after 60 seconds and is consumed
+ * when the service attempts the protected write. */
+quartz_result quartz_policy_approve(quartz_connection *connection, uint32_t action,
+                                    uint32_t process_id);
+
+/* Set a hostname of at most 31 characters until the system reboots. */
+quartz_result quartz_system_set_hostname(quartz_connection *connection, const char *hostname);
+
 /* Session settings use the same size convention as quartz_session_shell. */
 quartz_result quartz_session_monospace_font(char *buffer, size_t *size);
 quartz_result quartz_session_proxy(const char *variable, char *buffer, size_t *size);

@@ -3,6 +3,8 @@
 #include "local.h"
 
 #include <errno.h>
+#include <inttypes.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/time.h>
@@ -63,6 +65,13 @@ static quartz_result request(quartz_connection *connection, const char *id,
             result = QUARTZ_DENIED;
         goto done;
     }
+    if (operation >= QUARTZ_LOCAL_POLICY_CHECK) {
+        struct ucred peer;
+        socklen_t size = sizeof peer;
+        if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) < 0 ||
+            size != sizeof peer || peer.uid != 0)
+            goto done;
+    }
     if (send(fd, &message, sizeof message, MSG_NOSIGNAL) != sizeof message ||
         recv(fd, reply, sizeof reply, MSG_TRUNC) != sizeof reply ||
         reply[0] != QUARTZ_LOCAL_VERSION || reply[1] > QUARTZ_UNAVAILABLE ||
@@ -83,6 +92,39 @@ done:
 quartz_result quartz_service_start(quartz_connection *connection, const char *id)
 {
     return request(connection, id, QUARTZ_LOCAL_START, NULL, NULL);
+}
+
+static const char *policy_id(uint32_t action)
+{
+    switch (action) {
+    case QUARTZ_POLICY_MANAGE_ACCOUNTS: return QUARTZ_LOCAL_POLICY_ACCOUNTS;
+    case QUARTZ_POLICY_MANAGE_PARENTAL_CONTROLS: return QUARTZ_LOCAL_POLICY_PARENTAL;
+    case QUARTZ_POLICY_CHANGE_HOSTNAME: return QUARTZ_LOCAL_POLICY_HOSTNAME;
+    default: return NULL;
+    }
+}
+
+quartz_result quartz_policy_check(quartz_connection *connection, uint32_t action)
+{
+    return request(connection, policy_id(action), QUARTZ_LOCAL_POLICY_CHECK, NULL, NULL);
+}
+
+quartz_result quartz_policy_approve(quartz_connection *connection, uint32_t action,
+                                    uint32_t process_id)
+{
+    const char *id = policy_id(action);
+    if (!id || !process_id)
+        return QUARTZ_INVALID;
+    char encoded[QUARTZ_LOCAL_ID_SIZE];
+    if (snprintf(encoded, sizeof encoded, "%" PRIu32 ":%s", process_id, id) >=
+        (int)sizeof encoded)
+        return QUARTZ_INVALID;
+    return request(connection, encoded, QUARTZ_LOCAL_POLICY_APPROVE, NULL, NULL);
+}
+
+quartz_result quartz_system_set_hostname(quartz_connection *connection, const char *hostname)
+{
+    return request(connection, hostname, QUARTZ_LOCAL_SET_HOSTNAME, NULL, NULL);
 }
 
 quartz_result quartz_service_stop(quartz_connection *connection, const char *id)

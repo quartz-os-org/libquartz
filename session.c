@@ -23,6 +23,11 @@ static quartz_result copy_setting(const char *value, char *buffer, size_t *size)
     return QUARTZ_OK;
 }
 
+uint32_t quartz_session_user_id(void)
+{
+    return (uint32_t)getuid();
+}
+
 quartz_result quartz_session_shell(char *buffer, size_t *size)
 {
     if (!size)
@@ -36,7 +41,7 @@ quartz_result quartz_session_shell(char *buffer, size_t *size)
             return QUARTZ_UNAVAILABLE;
         struct passwd account;
         struct passwd *found = NULL;
-        int error = getpwuid_r(getuid(), &account, storage, capacity, &found);
+        int error = getpwuid_r(quartz_session_user_id(), &account, storage, capacity, &found);
         if (error == ERANGE) {
             free(storage);
             continue;
