@@ -20,3 +20,16 @@ starts or stops the example service, and reads its state and retry count.
 The VM smoke client links this code statically and exercises transport and
 service behavior. The published shared-library ABI and opaque service
 references remain part of the design.
+
+The initial session interface supplies the interactive shell, monospace font,
+and proxy environment values. Build the versioned shared library with
+`make` and run `make check` for the session API tests. The reference provider
+reads the shell from the account database and reads the font and proxy
+settings from the session environment. Console links to this library on the
+base side. Its compatibility patch and private dependencies live with its
+quartz-system recipe.
+
+Desktop adapters enumerate installed gems with `quartz_gem_foreach` and
+can watch for changes with `quartz_gem_watch_open`. The caller supplies the
+presentation. `gem` owns the per-user registry and atomically replaces the
+snapshot. Registration preserves application identity and location.

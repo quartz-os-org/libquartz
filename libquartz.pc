@@ -1,0 +1,9 @@
+prefix=${pcfiledir}/../..
+libdir=${prefix}/lib
+includedir=${prefix}/include
+
+Name: libquartz
+Description: quartz userspace services
+Version: 0.1
+Libs: -L${libdir} -lquartz
+Cflags: -I${includedir}
