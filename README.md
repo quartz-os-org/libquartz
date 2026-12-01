@@ -15,4 +15,8 @@ owns services and provider adapters. The public compatibility contract
 and cross-release conformance tests live in
 [quartz-contract](https://github.com/quartz-os-org/quartz-contract).
 
-The public headers and implementation are pending.
+The first prototype in `quartz.h` and `quartz.c` opens a local client,
+starts or stops the example service, and reads its state and retry count.
+The VM smoke client links this code statically and exercises transport and
+service behavior. The published shared-library ABI and opaque service
+references remain part of the design.
