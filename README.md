@@ -33,3 +33,14 @@ Desktop adapters enumerate installed gems with `quartz_gem_foreach` and
 can watch for changes with `quartz_gem_watch_open`. The caller supplies the
 presentation. `gem` owns the per-user registry and atomically replaces the
 snapshot. Registration preserves application identity and location.
+## Boot logs
+
+`quartz_log_open_boot` requests the current or previous boot log from
+quartz-core. The caller closes the read-only descriptor. The reference
+service currently allows UID 0. `quartz-logs [--previous]` uses this API.
+
+## Service readiness
+
+A service launched by garnet with `ready notify` calls `quartz_service_ready`
+once after startup. The call uses the descriptor assigned at launch and does
+not connect to a privileged service or accept a service ID from the caller.

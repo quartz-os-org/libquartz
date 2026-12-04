@@ -24,9 +24,24 @@ enum {
 quartz_result quartz_open(quartz_connection **out);
 void quartz_close(quartz_connection *connection);
 quartz_result quartz_service_start(quartz_connection *connection, const char *id);
+/* Signal readiness once from an explicitly supervised service. */
+quartz_result quartz_service_ready(void);
+/* Privileged controller operations on a nonzero UID and session. */
+quartz_result quartz_session_register(quartz_connection *connection, uint32_t uid,
+                                      uint32_t *session);
+quartz_result quartz_session_service_start(quartz_connection *connection, uint32_t uid,
+                                           uint32_t session, const char *id);
+quartz_result quartz_session_end(quartz_connection *connection, uint32_t uid, uint32_t session);
 quartz_result quartz_service_stop(quartz_connection *connection, const char *id);
 quartz_result quartz_service_status(quartz_connection *connection, const char *id,
                                     uint32_t *state, uint32_t *retries);
+
+enum { QUARTZ_LOG_CURRENT, QUARTZ_LOG_PREVIOUS };
+
+/* Open a boot log for reading from byte zero. The caller owns the descriptor.
+ * The descriptor may see records appended to the same boot log. On failure,
+ * *fd is -1. The service authorizes access. */
+quartz_result quartz_log_open_boot(quartz_connection *connection, uint32_t boot, int *fd);
 
 /* Query the current user's configured interactive shell. A NULL buffer queries
  * its required size, including the terminator. Otherwise *size is the capacity. */
