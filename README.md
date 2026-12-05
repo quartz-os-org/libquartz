@@ -45,6 +45,10 @@ A service launched by garnet with `ready notify` calls `quartz_service_ready`
 once after startup. The call uses the descriptor assigned at launch and does
 not connect to a privileged service or accept a service ID from the caller.
 
+## Contributing
+
+Read the [contribution guidelines](CONTRIBUTING.md) before proposing a change.
+
 ## License
 
 Original quartz code and documentation in this repository are available under the [MIT License](LICENSE). Third-party material and upstream-derived patches remain subject to their applicable licenses and notices.
